@@ -494,6 +494,9 @@ fbq('init','967251204734964');fbq('track','PageView');
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CFK308W211"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CFK308W211');</script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zneo69mp8m");</script>
+<script>/* telefone: tira +55 ou 0 da frente antes de cortar em 11 dígitos; valida DDD + 9 + 8 dígitos */
+function normTel(v){var d=String(v||"").replace(/\D/g,"");if(d.length>11&&d.indexOf("55")===0)d=d.slice(2);if(d.length>11&&d.charAt(0)==="0")d=d.slice(1);return d.slice(0,11);}
+function telOk(d){return /^[1-9][1-9]9\d{8}$/.test(d);}</script>
 </head>
 <body>
 
@@ -689,7 +692,7 @@ var CRM_ENDPOINT = "https://crm.thamerromero.com/api/v1/public/forms/fase1-dezem
 (function(){
   var form = document.getElementById('form'), aviso = document.getElementById('aviso'), whats = document.getElementById('whats');
   whats.addEventListener('input', function(){
-    var d = whats.value.replace(/\D/g,'').slice(0,11), o = '';
+    var d = normTel(whats.value), o = '';
     if (d.length > 0) o = '(' + d.slice(0,2);
     if (d.length >= 3) o += ') ' + d.slice(2, d.length > 10 ? 7 : 6);
     if (d.length >= 7) o += '-' + d.slice(d.length > 10 ? 7 : 6);
@@ -697,9 +700,9 @@ var CRM_ENDPOINT = "https://crm.thamerromero.com/api/v1/public/forms/fase1-dezem
   });
   form.addEventListener('submit', function(ev){
     ev.preventDefault(); aviso.textContent = '';
-    var nome = form.nome.value.trim(), tel = whats.value.replace(/\D/g,''), email = form.email.value.trim();
+    var nome = form.nome.value.trim(), tel = normTel(whats.value), email = form.email.value.trim();
     if (nome.length < 2) { aviso.textContent = 'Digite o seu nome.'; form.nome.focus(); return; }
-    if (tel.length < 10) { aviso.textContent = 'Digite o WhatsApp com DDD.'; whats.focus(); return; }
+    if (!telOk(tel)) { aviso.textContent = 'Confira o WhatsApp: DDD + número com 9 dígitos, como (11) 99999-9999.'; whats.focus(); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { aviso.textContent = 'Digite um e-mail válido.'; form.email.focus(); return; }
     var q = new URLSearchParams(location.search), utm = {};
     ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ if (q.get(k)) utm[k] = q.get(k); });
